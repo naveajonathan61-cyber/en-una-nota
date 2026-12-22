@@ -2,19 +2,26 @@
 <html lang="es"><head><meta charset="utf-8"><title>Prueba de En una nota</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-body{margin:0;font:14px system-ui,sans-serif;background:#15161c;color:#eee}
-header{padding:10px 12px}
-.g{display:grid;gap:8px;padding:8px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
-.f{display:flex;flex-direction:column;gap:4px}.h{grid-column:1/-1}
-iframe{height:560px;border:2px solid #444;border-radius:10px;background:#fff}
-.h iframe{height:640px}
+body{margin:0;font:13px system-ui,sans-serif;background:#15161c;color:#eee}
+header{padding:8px 12px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.w{display:flex;flex-wrap:wrap;gap:12px;padding:8px;align-items:flex-start;--z:.6}
+.fr{width:calc(390px*var(--z));height:calc(844px*var(--z));border:2px solid #555;border-radius:16px;overflow:hidden;background:#fff}
+iframe{width:390px;height:844px;border:0;transform:scale(var(--z));transform-origin:0 0}
+#log{flex:1;min-width:260px;height:calc(844px*var(--z));overflow:auto;background:#0c0d12;border:1px solid #333;border-radius:10px;padding:8px;font:12px ui-monospace,monospace;white-space:pre-wrap;box-sizing:border-box}
 </style></head>
 <body>
-<header><b>Prueba de En una nota.</b> Arriba está el host y abajo, cuatro jugadores. Tocá “Crear sala” en el host y los jugadores entran solos. El audio solo suena en el host.</header>
-<div class="g" id="g"></div>
+<header><b>Prueba de En una nota.</b> Cinco celulares de 390 x 844: el primero es el host. Tocá “Crear sala” en el host y los demás entran solos. El audio solo suena en el host.
+<label>Zoom <input id="z" type="range" min="30" max="100" value="60"></label></header>
+<div class="w" id="w"></div>
 <script>
-const N=['Host','Ana','Beto','Caro','Dani'],g=document.getElementById('g');
-N.forEach((n,i)=>g.insertAdjacentHTML('beforeend','<div class="f'+(i?'':' h')+'"><b>'+n+'</b><iframe src="index.html" allow="autoplay"></iframe></div>'));
-const F=[...document.querySelectorAll('iframe')];let done=0;
-setInterval(()=>{try{const h=F[0].contentWindow;if(!done&&h.eval('role')=='host'){done=1;const c=h.eval('code');F.slice(1).forEach((f,i)=>{const w=f.contentWindow;w.document.querySelector('#nm').value=N[i+1];w.document.querySelector('#cd').value=c;w.jn()})}}catch(e){}},700);
+const N=['Host','Ana','Beto','Caro','Dani'],W=document.getElementById('w');
+N.forEach(n=>W.insertAdjacentHTML('beforeend','<div><b>'+n+'</b><div class="fr"><iframe src="index.html" allow="autoplay"></iframe></div></div>'));
+W.insertAdjacentHTML('beforeend','<div id="log">Registro de la partida\n</div>');
+document.getElementById('z').oninput=e=>W.style.setProperty('--z',e.target.value/100);
+const F=[...document.querySelectorAll('iframe')],L=document.getElementById('log');let done=0,last='';
+const lg=m=>{L.textContent+=new Date().toLocaleTimeString()+'  '+m+'\n';L.scrollTop=L.scrollHeight};
+setInterval(()=>{try{const h=F[0].contentWindow;
+if(!done&&h.eval('role')=='host'){done=1;const c=h.eval('code');lg('Sala '+c);F.slice(1).forEach((f,i)=>{const w=f.contentWindow;w.document.querySelector('#nm').value=N[i+1];w.document.querySelector('#cd').value=c;w.jn()})}
+if(done){const s=JSON.parse(h.eval('JSON.stringify({ph:S.ph,cur:S.cur,sn:S.sn,full:S.full,msg:S.msg,q:S.q.map(x=>x.n),pts:S.pts,n:S.songs.length})'));
+const k=[s.ph,s.cur,s.sn,s.full,s.msg,s.q.join()].join('|');if(k!=last){last=k;lg(s.ph+' tema '+(s.cur+1)+'/'+s.n+(s.ph=='play'?' fragmento '+(s.sn+1):'')+(s.q.length?' toques: '+s.q.join(', '):'')+(s.msg?' | '+s.msg:'')+' | puntos '+JSON.stringify(s.pts))}}}catch(e){}},600);
 </script></body></html>
