@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Prueba de En una nota</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{margin:0;font:14px system-ui,sans-serif;background:#15161c;color:#eee}
+header{padding:10px 12px}
+.g{display:grid;gap:8px;padding:8px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.f{display:flex;flex-direction:column;gap:4px}.h{grid-column:1/-1}
+iframe{height:560px;border:2px solid #444;border-radius:10px;background:#fff}
+.h iframe{height:640px}
+</style></head>
+<body>
+<header><b>Prueba de En una nota.</b> Arriba está el host y abajo, cuatro jugadores. Tocá “Crear sala” en el host y los jugadores entran solos. El audio solo suena en el host.</header>
+<div class="g" id="g"></div>
+<script>
+const N=['Host','Ana','Beto','Caro','Dani'],g=document.getElementById('g');
+N.forEach((n,i)=>g.insertAdjacentHTML('beforeend','<div class="f'+(i?'':' h')+'"><b>'+n+'</b><iframe src="index.html" allow="autoplay"></iframe></div>'));
+const F=[...document.querySelectorAll('iframe')];let done=0;
+setInterval(()=>{try{const h=F[0].contentWindow;if(!done&&h.eval('role')=='host'){done=1;const c=h.eval('code');F.slice(1).forEach((f,i)=>{const w=f.contentWindow;w.document.querySelector('#nm').value=N[i+1];w.document.querySelector('#cd').value=c;w.jn()})}}catch(e){}},700);
+</script></body></html>
